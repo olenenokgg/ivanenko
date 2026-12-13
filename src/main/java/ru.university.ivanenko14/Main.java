@@ -1,12 +1,19 @@
 
 package ru.university.ivanenko14;
 
+import ru.university.ivanenko14.controller.CmdController;
+import ru.university.ivanenko14.repository.ContactRepository;
+import ru.university.ivanenko14.repository.ContactRepositoryH2Impl;
+import ru.university.ivanenko14.service.ContactService;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello and welcome!");
 
-        for (int i = 1; i <= 5; i++) {
-            System.out.println("i = " + i);
-        }
+        ContactRepository repository = new ContactRepositoryH2Impl();
+
+        ContactService service = new ContactService(repository);
+        CmdController controller = new CmdController(service);
+
+        controller.run();
     }
 }
