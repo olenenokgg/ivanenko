@@ -10,12 +10,18 @@ import java.util.List;
 
 public class ContactRepositoryH2Impl implements ContactRepository {
 
-    private final String url = "jdbc:h2:file:./data/contacts_db";
+    private final String url;
     private final String user = "sa";
     private final String password = "";
 
-    // При создании репозитория создаём таблицу
+    // Конструктор для основной базы данных
     public ContactRepositoryH2Impl() {
+        this("jdbc:h2:file:./data/contacts_db");
+    }
+
+    // Конструктор для тестовой базы данных
+    public ContactRepositoryH2Impl(String url) {
+        this.url = url;
         createTable();
     }
 
