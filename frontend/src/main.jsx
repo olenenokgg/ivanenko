@@ -4,8 +4,8 @@ import { listContacts, saveContact, deleteContact } from './api.js';
 import './styles.css';
 
 const fields = [
-  ['lastName', 'Фамилия'], ['firstName', 'Имя'], ['phone1', 'Основной телефон'],
-  ['phone2', 'Телефон 2'], ['phone3', 'Телефон 3'],
+  ['lastName', 'Фамилия'], ['firstName', 'Имя'], ['phone1', 'Номер 1'],
+  ['phone2', 'Номер 2'], ['phone3', 'Номер 3'],
 ];
 
 function App() {
@@ -92,7 +92,7 @@ function App() {
     <section>
       <div className="toolbar">
         <h2>Контакты <span>{!loading && !failed && contacts.length}</span></h2>
-        <input type="search" aria-label="Поиск" placeholder="Поиск по фамилии, имени или номеру"
+        <input type="search" aria-label="Поиск" placeholder="Фамилия, имя или номер"
           value={query} onChange={event => setQuery(event.target.value)} />
       </div>
       {error && editing === undefined && <p role="alert">{error}</p>}
@@ -105,14 +105,16 @@ function App() {
               : <button onClick={() => openForm(null)}>Добавить первый контакт</button>}
           </div>
         : contacts.map(c => <article key={c.id}>
-          <div className="person">
-            <b aria-hidden="true">{c.lastName[0]}{c.firstName[0]}</b>
-            <strong>{c.lastName} {c.firstName}</strong>
-          </div>
-          <div className="numbers">
-            {[c.phone1, c.phone2, c.phone3].map((phone, i) =>
-              phone && <a key={i} href={'tel:' + phone}>{phone}</a>)}
-          </div>
+          <b className="avatar" aria-hidden="true">{c.lastName[0]}{c.firstName[0]}</b>
+          <dl>
+            {fields.map(([name, label]) => <div key={name}>
+              <dt>{label}</dt>
+              <dd>{name.startsWith('phone')
+                ? c[name] ? <a href={'tel:' + c[name]}>{c[name]}</a> : '—'
+                : <strong>{c[name]}</strong>}
+              </dd>
+            </div>)}
+          </dl>
           <div className="actions">
             <button disabled={saving} onClick={() => openForm(c)}>Изменить</button>
             <button disabled={saving} className="danger" onClick={() => remove(c)}>Удалить</button>
