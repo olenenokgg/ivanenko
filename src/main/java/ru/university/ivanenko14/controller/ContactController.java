@@ -2,7 +2,8 @@ package ru.university.ivanenko14.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import ru.university.ivanenko14.api.ContactRequest;
+import ru.university.ivanenko14.api.CreateContactRequest;
+import ru.university.ivanenko14.api.UpdateContactRequest;
 import ru.university.ivanenko14.model.Contact;
 import ru.university.ivanenko14.service.WebContactService;
 
@@ -29,12 +30,12 @@ public class ContactController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Contact create(@RequestBody ContactRequest request) {
+    public Contact create(@RequestBody CreateContactRequest request) {
         return service.create(request);
     }
 
     @PutMapping("/{id}")
-    public Contact update(@PathVariable long id, @RequestBody ContactRequest request) {
+    public Contact update(@PathVariable long id, @RequestBody UpdateContactRequest request) {
         return service.update(id, request);
     }
 
