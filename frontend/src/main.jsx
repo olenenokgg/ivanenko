@@ -8,6 +8,52 @@ const fields = [
   ['phone2', 'Номер 2'], ['phone3', 'Номер 3'],
 ];
 
+const popupFiles = import.meta.glob('./popups/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+  import: 'default',
+});
+const popups = ['left', 'right'].map(side => ({
+  side,
+  src: Object.entries(popupFiles).find(([path]) => path.startsWith('./popups/' + side + '.'))?.[1],
+}));
+
+function SidePopups() {
+  const [active, setActive] = useState(null);
+
+  useEffect(() => {
+    if (!popups.every(popup => popup.src)) return;
+
+    let timer;
+    let cancelled = false;
+    function show(index) {
+      if (cancelled) return;
+      setActive(popups[index]);
+      timer = setTimeout(() => {
+        setActive(null);
+        timer = setTimeout(() => show(1 - index), 2000);
+      }, 5000);
+    }
+
+    Promise.all(popups.map(({ src }) => {
+      const image = new Image();
+      image.src = src;
+      return image.decode();
+    })).then(() => show(0)).catch(() => console.warn('Не удалось загрузить боковые картинки.'));
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, []);
+
+  if (!active) return null;
+  return <img src={active.src} alt="" style={{
+    position: 'fixed', [active.side]: '12px', bottom: '16px', zIndex: 2,
+    width: 'clamp(96px, 17vw, 260px)', maxHeight: '30vh', objectFit: 'contain',
+    borderRadius: '14px', boxShadow: '0 6px 24px #172f3933', pointerEvents: 'none',
+  }} />;
+}
+
 function App() {
   const [contacts, setContacts] = useState([]);
   const [query, setQuery] = useState('');
@@ -78,6 +124,7 @@ function App() {
   }
 
   return <main>
+    <SidePopups />
     <header>
       <div className="brand" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
