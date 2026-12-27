@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { listContacts, saveContact, deleteContact } from './api.js';
+import './styles.css';
+
+const fields = [
+  ['lastName', 'Фамилия'], ['firstName', 'Имя'], ['phone1', 'Основной телефон'],
+  ['phone2', 'Телефон 2'], ['phone3', 'Телефон 3'],
+];
+
+function App() {
+  const [contacts, setContacts] = useState([]);
+  const [query, setQuery] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [editing, setEditing] = useState(undefined);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const dialog = useRef(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setFailed(false);
+    const timer = setTimeout(async () => {
+      try {
+        const data = await listContacts(query, controller.signal);
+        if (!controller.signal.aborted) setContacts(data);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, revision]);
+
+  useEffect(() => {
+    if (editing !== undefined) dialog.current.showModal();
+  }, [editing]);
+
+  function openForm(contact) {
+    setEditing(contact);
+    setError('');
+  }
+
+  async function change(action) {
+    setSaving(true);
+    setError('');
+    try {
+      await action();
+      if (dialog.current.open) {
+        dialog.current.close();
+        setQuery('');
+      }
+      setRevision(value => value + 1);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    change(() => saveContact(editing?.id, data));
+  }
+
+  function remove(contact) {
+    if (window.confirm('Удалить контакт «' + contact.lastName + ' ' + contact.firstName + '»?')) {
+      change(() => deleteContact(contact.id));
+    }
+  }
+
+  return <main>
+    <header>
+      <div className="brand" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <rect x="5" y="3" width="16" height="18" rx="3"/>
+          <path d="M2 8h6M2 16h6M10 17a4 4 0 0 1 8 0"/>
+          <circle cx="14" cy="9" r="2.2"/>
+        </svg>
+      </div>
+      <h1>Телефонный справочник</h1>
+      <button className="primary" disabled={saving} onClick={() => openForm(null)}>＋ Добавить контакт</button>
+    </header>
+    <section>
+      <div className="toolbar">
+        <h2>Контакты <span>{!loading && !failed && contacts.length}</span></h2>
+        <input type="search" aria-label="Поиск" placeholder="Поиск по фамилии, имени или номеру"
+          value={query} onChange={event => setQuery(event.target.value)} />
+      </div>
+      {error && editing === undefined && <p role="alert">{error}</p>}
+      {loading ? <p role="status">Загрузка…</p> : failed ?
+        <p role="alert">Справочник недоступен. <button onClick={() => setRevision(v => v + 1)}>Повторить</button></p>
+        : contacts.length === 0 ?
+          <div className="empty">
+            <h2>{query ? 'Ничего не найдено' : 'Пока нет контактов'}</h2>
+            {query ? <button onClick={() => setQuery('')}>Сбросить поиск</button>
+              : <button onClick={() => openForm(null)}>Добавить первый контакт</button>}
+          </div>
+        : contacts.map(c => <article key={c.id}>
+          <div className="person">
+            <b aria-hidden="true">{c.lastName[0]}{c.firstName[0]}</b>
+            <strong>{c.lastName} {c.firstName}</strong>
+          </div>
+          <div className="numbers">
+            {[c.phone1, c.phone2, c.phone3].map((phone, i) =>
+              phone && <a key={i} href={'tel:' + phone}>{phone}</a>)}
+          </div>
+          <div className="actions">
+            <button disabled={saving} onClick={() => openForm(c)}>Изменить</button>
+            <button disabled={saving} className="danger" onClick={() => remove(c)}>Удалить</button>
+          </div>
+        </article>)}
+    </section>
+    <dialog ref={dialog} onClose={() => { setEditing(undefined); setError(''); }} aria-labelledby="title" onCancel={event => saving && event.preventDefault()}>
+       {editing !== undefined && <form onSubmit={submit}>
+        <h2 id="title">{editing ? 'Изменить контакт' : 'Новый контакт'}</h2>
+        {fields.map(([name, label], index) => <label key={name}>
+          {label}{index < 3 && ' *'}
+          <input name={name} defaultValue={editing?.[name] ?? ''} required={index < 3}
+            maxLength={index < 2 ? 100 : 30} type={index < 2 ? 'text' : 'tel'} />
+        </label>)}
+        {error && <div role="alert">{error}</div>}
+        <div className="actions">
+          <button type="button" disabled={saving} onClick={() => dialog.current.close()}>Отмена</button>
+          <button className="primary" disabled={saving}>Сохранить</button>
+        </div>
+      </form>}
+    </dialog>
+  </main>;
+}
+
+createRoot(document.getElementById('root')).render(<App />);

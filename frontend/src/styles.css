@@ -1,0 +1,48 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f3f6f7; color: #172f39; font: 16px/1.5 system-ui, sans-serif }
+main { width: min(100% - 36px, 980px); margin: 8vh auto }
+header, .person, .toolbar, .actions { display: flex; align-items: center; gap: 12px }
+header { margin-bottom: 32px }
+.brand, .person b { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px; background: #125c55; color: white }
+svg { width: 30px }
+h1, h2 { margin: 0; line-height: 1.2 }
+h1 { font-size: clamp(22px, 4vw, 32px); margin-right: auto; letter-spacing: -.04em }
+h2 { font-size: 20px }
+section, dialog { color: inherit; background: white; border: 1px solid #dfe7e8; border-radius: 20px; box-shadow: 0 8px 30px #21354908 }
+.toolbar { padding: 24px; justify-content: space-between }
+span { background: #e4f4ee; color: #125c55; padding: 3px 9px; font-size: 14px; border-radius: 16px }
+input, button { font: inherit; border-radius: 10px; padding: 11px 14px }
+input { font-size: 16px; width: 100%; color: inherit; border: 1px solid #cbd7d9 }
+input[type=search] { max-width: 390px; background: #f7fafa }
+:focus-visible { outline: 3px solid #45af9a; outline-offset: 2px }
+button { cursor: pointer; border: 0; color: #11695d; background: transparent; font-size: 14px; font-weight: 600 }
+button:hover { background: #edf5f3 }
+button:disabled { opacity: .55; cursor: wait }
+.primary { padding: 13px 20px; color: white; background: #11695d }
+.primary:hover { background: #0c5046 }
+.danger, [role=alert] { color: #b03940 }
+article, .empty, p { border-top: 1px solid #e6eded; padding: 20px 24px }
+article { display: grid; align-items: center; grid-template-columns: 1.3fr 1fr auto; gap: 16px; overflow-wrap: anywhere }
+.person b { border-radius: 50%; background: #dff3ed; color: #126557; text-transform: uppercase; font-size: 14px }
+article:nth-child(3n) b { background: #e8edff; color: #425893 }
+article:nth-child(3n+1) b { background: #ffefd9; color: #965114 }
+a { display: block; color: #385460; text-decoration: none; font-variant-numeric: tabular-nums }
+a:hover { text-decoration: underline }
+.actions { justify-content: flex-end; gap: 2px }
+.empty, p { text-align: center; margin: 0; padding: 68px 12px }
+.empty h2 { margin-bottom: 8px }
+dialog { width: min(440px, 94vw); padding: 26px }
+dialog::backdrop { background: #0e26396b }
+form { display: grid; gap: 15px }
+label { font-size: 14px; font-weight: 500 }
+label input { display: block; font-weight: 400; margin-top: 4px }
+@media (max-width: 740px) {
+  main { margin: 26px auto }
+  header { flex-wrap: wrap; margin-bottom: 20px }
+  header h1 { flex: 1 }
+  header button { width: 100% }
+  .toolbar { flex-direction: column; align-items: start; padding: 18px }
+  input[type=search] { max-width: none }
+  article { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px }
+  .numbers { margin-left: 58px }
+}

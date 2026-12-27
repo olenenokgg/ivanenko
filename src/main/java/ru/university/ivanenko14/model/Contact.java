@@ -1,8 +1,11 @@
 package ru.university.ivanenko14.model;
 
-import java.util.Objects;
 
 public class Contact implements Comparable<Contact> {
+    private Long id;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     private String lastName;
     private String firstName;
     private String phone1;

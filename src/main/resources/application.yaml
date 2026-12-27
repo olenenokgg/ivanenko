@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: phonebook
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/contacts}
+    username: ${DB_USER:contacts}
+    password: ${DB_PASSWORD:contacts}
+  sql:
+    init:
+      mode: always

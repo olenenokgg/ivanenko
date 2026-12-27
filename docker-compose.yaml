@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17-alpine
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contacts -d contacts"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    environment:
+      POSTGRES_USER: contacts
+      POSTGRES_PASSWORD: contacts
+      POSTGRES_DB: contacts
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - contacts_data:/var/lib/postgresql/data
+volumes:
+  contacts_data:
